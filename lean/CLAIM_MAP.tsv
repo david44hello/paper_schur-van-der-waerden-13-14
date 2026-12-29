@@ -1,0 +1,11 @@
+paper_label	paper_lines_v2	lean_decl	status	hypotheses_or_notes
+Theorem 1.1 (length 13)	104-111	SchurVDW.theorem_1_1_len13	PROVED_GIVEN	Explicit external SAT unsatisfiability premise hunsat13 : ¬ IsSatisfiable (formula 350 13)
+Theorem 1.1 (length 14)	104-111	SchurVDW.theorem_1_1_len14	PROVED_GIVEN	Explicit external SAT unsatisfiability premise hunsat14 : ¬ IsSatisfiable (formula 379 14)
+Theorem 1.1 (length 15)	104-111	SchurVDW.theorem_1_1_len15	PROVED_GIVEN	Explicit external SAT unsatisfiability premise hunsat15 : ¬ IsSatisfiable (formula 576 15)
+Corollary 4.1 (length 13)	370-375	SchurVDW.corollary_4_1_len13	PROVED_GIVEN	Explicit external SAT unsatisfiability premise hunsat13 : ¬ IsSatisfiable (formula 350 13)
+Corollary 4.1 (length 14)	370-375	SchurVDW.corollary_4_1_len14	PROVED_GIVEN	Explicit external SAT unsatisfiability premise hunsat14 : ¬ IsSatisfiable (formula 379 14)
+Corollary 4.1 (length 15)	370-375	SchurVDW.corollary_4_1_len15	PROVED_GIVEN	Explicit external SAT unsatisfiability premise hunsat15 : ¬ IsSatisfiable (formula 576 15)
+Lemma 5.1	396-408	SchurVDW.lemma_5_1	PROVED	Unconditional (no shorter period 1 <= m < 29 and exact counts 2, 2, 9 of shortest-period-29 words on [320], [349], [378])
+Theorem 6.1	470-474	SchurVDW.theorem_6_1	PROVED	Unconditional (no period 1 <= m < 41, unique period-41 coloring refColoring575, Hamming distance >= 30 for every other admissible coloring on [575])
+Section 3.1 (CNF encoding equivalence)	181-195	SchurVDW.formula_equiv_admissible	PROVED	Unconditional (bijection between satisfying assignments of formula N t on {1,...,N} and admissible colorings, plus equisatisfiability for N >= 1, t >= 2)
+Section 3.1 (exact clause counts)	197-212	SchurVDW.formula_clause_counts_general	PROVED	Unconditional (exact general sum/AP clause counts and concrete totals 35555, 41246, 94506)

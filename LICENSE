@@ -1,0 +1,9 @@
+Copyright (C) Dave Goel 2026–now.
+
+All rights reserved.
+
+This repository contains Lean 4 formalization files and accompanying
+documentation created by Dave Goel. No license is granted to copy, modify,
+distribute, or create derivative works from these files without prior written
+permission from the copyright holder, except as permitted by applicable law
+(including viewing and running the verification commands to check the proofs).

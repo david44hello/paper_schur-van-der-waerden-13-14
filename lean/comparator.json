@@ -1,0 +1,19 @@
+{
+  "challenge_module": "RegistryChallenge",
+  "solution_module": "RegistrySolution",
+  "theorem_names": [
+    "SchurVDW.theorem_1_1_len13",
+    "SchurVDW.theorem_1_1_len14",
+    "SchurVDW.theorem_1_1_len15",
+    "SchurVDW.corollary_4_1_len13",
+    "SchurVDW.corollary_4_1_len14",
+    "SchurVDW.corollary_4_1_len15",
+    "SchurVDW.lemma_5_1",
+    "SchurVDW.theorem_6_1",
+    "SchurVDW.formula_equiv_admissible",
+    "SchurVDW.formula_clause_counts_general"
+  ],
+  "definition_names": [],
+  "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"],
+  "enable_nanoda": true
+}
