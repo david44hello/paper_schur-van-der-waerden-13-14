@@ -1,0 +1,643 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,microtype,booktabs,enumitem}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage{xcolor,eso-pic}
+\definecolor{slatenavy}{HTML}{4A607A}
+\AddToShipoutPictureBG{\AtPageLowerLeft{\put(\LenToUnit{\dimexpr\paperwidth-13.3mm\relax},\LenToUnit{11mm}){\color{slatenavy}\rule{1.3mm}{1.3mm}}\put(\LenToUnit{\dimexpr\paperwidth-13.3mm\relax},\LenToUnit{\dimexpr\paperheight-12.3mm\relax}){\color{slatenavy}\rule{1.3mm}{1.3mm}}}}
+\usepackage{xurl}
+\usepackage[colorlinks=true,urlcolor=blue,linkcolor=black,citecolor=black,hypertexnames=false]{hyperref}
+\emergencystretch=1.5em
+\raggedbottom
+\hypersetup{
+  pdftitle={A Computation Gives 350, 379, and 576 for the Schur--van der Waerden Numbers at Lengths 13, 14, and 15},
+  pdfauthor={Dave Goel}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+\makeatletter\renewcommand{\paragraph}{\@startsection{paragraph}{4}{0pt}{0.6\baselineskip}{-0.6em}{\normalfont\itshape}}\makeatother
+
+\newcommand{\SW}{\operatorname{SW}}
+\newcommand{\Z}{\mathbb Z}
+
+\title[Schur--van der Waerden interval thresholds]{A Computation Gives 350, 379, and 576 for the Schur--van der Waerden Numbers at Lengths 13, 14, and 15}
+\author{Dave Goel}
+\subjclass[2020]{Primary 05D10; Secondary 11B25, 11B75, 68V15}
+\keywords{Schur--van der Waerden numbers, Ramsey theory, sum-free sets, arithmetic progressions, SAT refutation}
+
+\begin{document}
+
+\maketitle
+
+\begin{center}
+\vspace{-1.2\baselineskip}
+\footnotesize $\vphantom{1}$\href{https://doi.org/10.5281/zenodo.25693339}{December 27, 2026, 17:45 UTC}\footnotemark[1] \textperiodcentered{} \href{https://mathpreprints.org/RHHTF.MVNTG}{mathpreprints.org/RHHTF.MVNTG}
+\end{center}
+\vspace{0.5\baselineskip}
+
+\begin{abstract}
+Let $\mathrm{SW}(t)$ be the least positive integer $N$ such that every
+red--blue coloring of $\{1,\ldots,N\}$ contains a red solution of $x+y=z$,
+allowing $x=y$, or a blue $t$-term arithmetic progression of positive common
+difference, with no symmetry or periodicity restriction. Subject to the
+computer-assisted checks reported in Section~3, $\mathrm{SW}(13)=350$,
+$\mathrm{SW}(14)=379$, and $\mathrm{SW}(15)=576$. At each threshold we
+partitioned the unrestricted Boolean formula into cases and checked full
+partition coverage with two different checker implementations. At lengths $13$ and $14$, every terminal refutation was verified by both
+implementations. At length $15$, every terminal refutation passed two builds
+of one LRAT checker implementation, while a second independent implementation
+replayed only the $86$ retained terminal proof files out of $158{,}478$. Under
+the same computational premises, the largest
+admissible cyclic modulus is $29$ at lengths $13$ and $14$ and $41$ at length
+$15$, with no modulus cutoff and allowing composite moduli and all nonzero
+cyclic steps. Separately, small finite checks independent of the large
+refutations show that the intervals of lengths $349$ and $378$ admit exactly
+two and nine colorings of shortest period $29$, respectively, and that on
+length $575$ at $t=15$ there is a unique admissible coloring of shortest
+period $41$, from which any other admissible coloring must differ in at
+least thirty positions (without asserting that another coloring exists). We
+specify all three base formulas in full. The proof files are not distributed,
+so independent verification of the upper bounds requires fresh
+refutations.\footnotemark[2]
+\end{abstract}
+\footnotetext[1]{\raggedright Public chronology (UTC; \href{https://mathpreprints.org/RHHTF.MVNTG}{mathpreprints.org/RHHTF.MVNTG} and \href{https://github.com/david44hello/paper_schur-van-der-waerden-13-14/tree/main/timestamps}{timestamp proofs}):
+\begin{itemize}[leftmargin=1.05em,topsep=0.5pt,itemsep=0.2pt,parsep=0pt]\raggedright
+\item \textbf{2026-12-27, 17:45 UTC} --- v1: \href{https://doi.org/10.5281/zenodo.25693339}{doi:10.5281/zenodo.25693339} (latest \href{https://doi.org/10.5281/zenodo.25693338}{25693338}) \textperiodcentered{} \href{https://github.com/david44hello/paper_schur-van-der-waerden-13-14/tree/v1}{GitHub v1}
+\item \textbf{2026-12-29, 08:45 UTC} --- v2: \href{https://doi.org/10.5281/zenodo.25746341}{doi:10.5281/zenodo.25746341} \textperiodcentered{} \href{https://github.com/david44hello/paper_schur-van-der-waerden-13-14/tree/v2}{GitHub v2}
+\end{itemize}}
+\footnotetext[2]{\raggedright \mathchardef\UrlBigBreakPenalty=10000 \renewcommand{\UrlFont}{\ttfamily\scriptsize}Lean source link (when available): \url{https://github.com/david44hello/paper_schur-van-der-waerden-13-14/tree/main/lean}}
+\setcounter{footnote}{2}
+
+\section{Introduction}
+For integers $N\ge 1$ and $t\ge 2$, write $[N]=\{1,\ldots,N\}$. A red--blue
+coloring of $[N]$ is \emph{admissible} (at length $t$) if it contains neither
+a red solution of $x+y=z$, allowing $x=y$, nor a blue $t$-term arithmetic
+progression of positive common difference. There is no symmetry or
+periodicity restriction. Any initial segment of an admissible coloring
+remains admissible. The \emph{Schur--van der Waerden number} $\SW(t)$
+is the least $N\ge 1$ for which $[N]$ admits no admissible coloring at length $t$.
+
+Buehler \cite[Theorems 2, 3 and 5]{B} gives checked values through
+$t=12$ and a periodic construction yielding $\SW(t)\ge 29(t-1)+2$
+for $t\ge 12$. \'Swiergocki \cite{J} gave an independent $88$-red-point
+coloring of $[349]$ and reported three related solvers returning
+unsatisfiable at $350$ without a proof certificate. His later
+comment \cite{J14} supplies a coloring on $378$ points and describes
+inconclusive solver runs at larger lengths, and his modulus-$41$
+construction \cite{J15} provides the cyclic example for $t=15$.
+Buehler \cite[\S 6, questions 1 and 2]{B} asks for a checked
+refutation at $350$ and for the value of $\SW(14)$; in \cite[\S 4.2]{B} he
+also gives the interval lower bound $\SW(15)\ge 576$ from \'Swiergocki's
+modulus-$41$ set together with his endpoint argument, and reports conditional
+comparisons of cyclic moduli through $125$, $99$, and $77$ at lengths $13$,
+$14$, and $15$, respectively.
+
+The upper bounds below are computer-assisted: Section~\ref{sec:check}
+specifies all three unrestricted SAT encodings in full and reports the
+partition and checker verifications. In particular, every terminal refutation
+at lengths $13$ and $14$ was checked by two distinct checker implementations,
+whereas at length $15$ every terminal refutation passed two builds of one
+LRAT checker implementation, full partition coverage passed both
+implementations, and a second independent implementation replayed only the
+$86$ retained terminal proofs out of $158{,}478$.
+
+\begin{theorem}\label{thm:main}
+Given the checked finite exclusions in Section~\ref{sec:check}---that is,
+assuming the reported terminal refutations are valid for their stated inputs
+and the terminal cases cover every assignment---we have
+\[
+  \SW(13)=350,\qquad \SW(14)=379,\qquad \SW(15)=576 .
+\]
+\end{theorem}
+
+As an immediate consequence, Section~\ref{sec:moduli} removes the modulus
+cutoffs in the cyclic formulation of Meng \cite[\S 1]{M} and Buehler
+\cite[\S 4.2]{B}, establishing that the largest admissible cyclic modulus
+$M(t)$ (defined in Section~\ref{sec:moduli}) satisfies $M(13)=M(14)=29$ and
+$M(15)=41$ under the same computational premises. Independently of the large refutations, small
+reproducible finite checks classify the shortest-period admissible colorings
+on $[320]$, $[349]$, and $[378]$ (Section~\ref{sec:period29}) and establish
+both period-$41$ uniqueness and a Hamming separation bound at length $15$
+(Section~\ref{sec:rigidity}): on $[575]$ there is exactly one admissible
+coloring of period $41$, and any other admissible coloring on $[575]$ differs
+from it in at least $30$ positions. That separation result uses only small
+finite checks and does not assert the existence of a second coloring.
+
+\section{Lower examples}
+For $t=13$ and $t=14$, use the red residue set $B=\{1,3,7,12,17,22,26,28\}$
+modulo $29$ from \cite[Theorem 3]{B}. As noted in \cite[Remark 4]{B},
+\'Swiergocki also used this residue set at $t=14$ \cite{J14}.
+Adding pairs, with repetition, gives
+$B+B=(\Z/29\Z)\setminus B$. For each nonzero step $d$ modulo $29$,
+let $L(d)$ be the longest run outside $B$ when stepping by $d$.
+To compute $L(d)$, list the least nonnegative residues in $d^{-1}B$
+in increasing order, append the first plus $29$, and subtract one from
+the largest successive gap. Reversing direction gives $L(29-d)=L(d)$.
+For the set $B$ itself the values are
+\[
+\begin{array}{c|rrrrrrrrrrrrrr}
+ d &1&2&3&4&5&6&7&8&9&10&11&12&13&14\\
+ \hline
+ L(d)&4&11&5&10&11&7&5&7&7&10&10&4&10&7
+\end{array}
+\]
+For $t=13,14$ color $[29(t-1)+1]$ red exactly on $B$ modulo $29$.
+The sum calculation excludes red sums. Progressions of nonzero step
+modulo $29$ cannot stay blue by the table. A positive step divisible
+by $29$ forces step $29$ and initial term $1$, which is red.
+There are $8(t-1)+1$ red positions, giving $97$ on $[349]$ and
+$105$ on $[378]$.
+
+For $t=15$, work in $\Z/41\Z$ and put
+\[
+ R=\{1,4,10,16,18,23,25,31,37,40\}.
+\]
+This is $14$ times the set $\{3,7,11,12,13,28,29,30,34,38\}$ given by
+\'Swiergocki \cite{J15}. Adding each pair in $R$, including doubles, gives
+$R+R=(\Z/41\Z)\setminus R$. To check all nonzero steps $d$ modulo $41$, sort
+$uR$ for $u=d^{-1}$ in increasing residue order and take the largest gap
+between successive members, including the wrap. The gaps for $d$ and $-d$
+coincide. For $u=1,\ldots,20$ in order the maximum gaps are
+\[
+6,11,15,6,11,12,15,11,11,6,\quad
+15,15,15,12,12,6,12,6,12,11.
+\]
+A gap of at most $15$ leaves at most $14$ consecutive nonmembers for every
+nonzero step $d$ modulo $41$, so modulus $41$ is admissible at length $15$
+(in the cyclic sense of Section~\ref{sec:moduli}).
+
+Color the positions in $[575]$ red precisely on $R$ modulo $41$ (giving
+$10\cdot 14+1=141$ red positions). Modular sum-freeness rules out a red sum.
+Steps up to $40$ are covered by the gap calculation. As in Buehler's endpoint
+argument \cite[Theorem 3 and \S 4.2]{B}, the only $15$-term progression of
+step $41$ on $[575]$ starts at $1$, and all its terms are red. Larger steps
+do not fit.
+
+\section{The finite exclusions}\label{sec:check}
+
+\subsection{Formula}\label{subsec:formula}
+Use one Boolean variable $X_i$ for each $i\in[N]$, true when $i$ is red.
+Write $F_{N,t}$ for the conjunction of the following clauses, with
+duplicate literals inside a clause written only once.
+\begin{align*}
+ &\neg X_x\lor\neg X_y\lor\neg X_{x+y}
+    &&(1\le x\le y,\ x+y\le N),\\
+ &\bigvee_{j=0}^{t-1} X_{a+jd}
+    &&(a,d\ge 1,\ a+(t-1)d\le N).
+\end{align*}
+In particular the clause for $x=y$ is $\neg X_x\lor\neg X_{2x}$.
+The first family excludes precisely red sums. Each clause of the second
+family is true exactly when at least one term of the indicated progression
+is red. Thus satisfying assignments correspond bijectively to admissible
+colorings. We impose no periodicity or symmetry condition.
+
+For fixed $x$ there are $N-2x+1$ choices of $y$ when $x\le N/2$.
+For fixed $d$ there are $N-(t-1)d$ possible starts when
+$d\le D=\lfloor(N-1)/(t-1)\rfloor$. Summation gives
+\[
+ \lfloor N^2/4\rfloor + DN - (t-1)D(D+1)/2
+\]
+clauses. Both families occur in \cite[\S 2]{B}.
+The sum column below includes the doubling clauses.
+\[
+\begin{array}{rrr|rrrr}
+ N&t&D&\text{doublings}&\text{sums}&\text{progressions}&\text{total}\\\hline
+ 350&13&29&175&30{,}625&4{,}930&35{,}555\\
+ 379&14&29&189&35{,}910&5{,}336&41{,}246\\
+ 576&15&41&288&82{,}944&11{,}562&94{,}506
+\end{array}
+\]
+For an exact DIMACS input, use ASCII, decimal integers without leading
+zeros, one space between fields, no trailing spaces, LF after every line
+(including the last), one line for the header and one line per clause, no
+blank lines, and no comments. The header is
+\texttt{p cnf} followed by $N$ and the clause count (for instance
+\texttt{p cnf 576 94506} at length $15$, which has $2{,}048{,}309$ bytes).
+First list the sum clauses in increasing lexicographic order of $(x,y)$,
+writing $-x,-y,-(x+y)$ in that order and omitting the second entry
+when $x=y$. Then list the progression clauses in increasing lexicographic
+order of $(d,a)$, with the positions in increasing order.
+End each clause with a separate zero. The SHA-256 digests of these
+three inputs in table order are
+\begin{center}
+\scriptsize\ttfamily
+89d65d4bf6f34829014bf272ab75bc7e446ff48c8926fc266ff207c2e06ecac3\\
+cba4923ad7dbdd5cab767bc80a1a84c321044dbc5f737dff333ab2ffae92246a\\
+36a510afcb12bf7cff447bd89c77e65566d7174ec78ea9a0fa80e3e1ae7f50ff
+\end{center}
+
+\subsection{Evidence for the finite exclusions}
+The three computational premises are that $F_{350,13}$, $F_{379,14}$, and
+$F_{576,15}$ are unsatisfiable. Here we report the checks underlying these
+premises. The following account does not itself constitute a replayable
+certificate, and the verification scope at length $15$ differs from that at
+lengths $13$ and $14$ as detailed below.
+
+For each base formula, the external computation partitioned the assignment
+space into an initial exhaustive family of sign patterns on a fixed set of
+distinct variables, appending one unit clause per decision, and recursively
+refuted or subdivided cases until reaching terminal cases. Every child
+retains every decision of its parent and adds decisions on fresh distinct
+variables. The following are the recorded counts of terminal cases and total
+uncompressed bytes of the initial refutations.
+\[
+\begin{array}{r|rr}
+ N&\text{terminal cases}&\text{bytes}\\\hline
+ 350&1{,}128&7{,}421{,}526{,}960\\
+ 379&3{,}847&78{,}345{,}007{,}926\\
+ 576&158{,}478&3{,}421{,}195{,}524{,}041
+\end{array}
+\]
+
+\paragraph{Partition.}
+In each run, the audit compared the initial lists in order with the full set
+of sign patterns on the prescribed variables, each occurring once. It checked
+that every list used distinct variable indices in $[N]$ and that each child
+began with its parent's entire list. This excludes contradictory decisions
+within a case. Thus a list of $k$ decisions fixes a proportion $2^{-k}$
+of all assignments.
+The audit checked pairwise opposition of siblings on at least one
+variable, and that their weights sum exactly to the weight of the
+parent. Hence their union is exactly the parent.
+The audit traversed all initial cases, including those never subdivided.
+Every declared child was matched to its recorded path and decisions,
+each record was reached once without omissions or duplicates, and all
+terminal weights summed to one.
+An enumeration by sum total and by progression endpoints checked the
+clause sets. For every recorded case in the partition, the audit regenerated
+the input, including all decisions, and matched it to the recorded SHA-256
+digest.
+
+\paragraph{An additional coverage certificate.}
+Number the terminal cases in order of their records, omitting subdivision
+records. For the $j$th list $(\ell_1,\ldots,\ell_k)$ of signed literals
+form the clause $D_j=\neg\ell_1\lor\cdots\lor\neg\ell_k$.
+An assignment missed by all the lists would satisfy every
+such clause. We checked that their conjunction is unsatisfiable in
+each of the three runs. Because a recorded subdivision event can group
+multiple binary choices, we did not infer binary structure merely from
+weights; instead, we reconstructed the full binary prefix tree directly from
+the ordered terminal decision lists alone.
+No list was repeated or was a proper prefix of another, and
+every internal prefix continued with exactly the two opposite signs of a
+single fresh variable.
+In this full binary tree, a subdivision into $r$ cases
+contributes $r-1$ binary decisions. Sibling clauses are $C\lor X_i$ and
+$C\lor\neg X_i$, where $C$ negates the common prefix. Resolving each
+sibling pair from the leaves to the root gives the clause for its parent and
+eventually the empty clause. The resulting textual LRAT certificates, of
+$1{,}127$, $3{,}846$, and $158{,}477$ resolution steps for $N=350$, $379$,
+and $576$, respectively, passed both checker implementations~\cite{P,T}.
+These checks concern coverage alone and exclude no individual coloring from
+the original problems.
+
+\paragraph{Matching cases to files.}
+For a base with $M$ clauses, case $j$ has header
+\texttt{p cnf} followed by $N$ and $M+k$. Its body is the unchanged
+base body followed by one line per decision in list order, each with
+the signed literal and a separate zero. The final check took the lists
+in record order and compared the $j$th coverage clause literal by
+literal with their sign reversal for case $j$. It checked the number
+of clauses as well. For that same case it reconstructed the input
+digest from the new header, the base body and those $k$ unit lines.
+The case identifier was the path in the subdivision tree. Matching
+by this identifier tied each reconstructed input to exactly one
+verification record, even if two proof files had the same digest.
+
+\paragraph{Terminal refutations.}
+For every terminal formula across all three runs, an external SAT solver
+generated a binary LRAT refutation~\cite{P}. Two separately compiled builds
+of an LRAT checker checked each proof against its input by reverse unit
+propagation: to verify a step, the checker assumes the negation of the
+proposed clause and obtains a contradiction by unit propagation with the
+indicated clauses, and derivation of the empty clause refutes the input.
+Both builds had to accept the proof, with the input and proof hashes
+unchanged across the checks. These two builds share an implementation and
+may share defects.
+
+At $350$ and $379$, the initial pass retained the largest proof from each
+run, and three additional proofs selected by digest at $379$. All five passed
+replay against reconstructed inputs and their recorded sizes and hashes; the
+other original streams were discarded. At $576$, the $158{,}478$ terminal
+proofs totaled $3{,}421{,}195{,}524{,}041$ bytes; $86$ proof files
+($1{,}787{,}402{,}589$ uncompressed bytes) were retained and the other
+$158{,}392$ were discarded after checking.
+
+\paragraph{Additional verification with a second implementation.}
+At lengths $13$ and $14$, we reconstructed every terminal input and
+regenerated its refutation. Each input matched its original SHA-256 digest,
+and each regenerated proof matched its original byte count and digest.
+Both the LRAT checker and a separately implemented propagation-redundancy
+checker~\cite{T} accepted all $1{,}128+3{,}847$ regenerated proofs. This
+repeats all terminal refutations at $350$ and $379$ with a second
+implementation.
+
+At length $15$, we did not regenerate or replay the $158{,}392$ discarded
+terminal proofs with a second implementation. Instead, we decompressed all
+$86$ retained terminal files ($1{,}787{,}402{,}589$ uncompressed bytes) to
+their original binary LRAT format and passed them directly, without
+conversion, to both builds of the first checker and to the second
+independent checker implementation~\cite{T}; all accepted every retained
+file. Thus at $t=15$, the two-implementation check covers the full partition
+coverage proof and the $86$ retained terminal proofs, while all $158{,}478$
+terminal proofs passed two builds of the first checker.
+
+Whenever both implementations checked a terminal proof, each received the
+reconstructed input and the same binary proof without conversion. We checked
+the input and proof digests again after these checks. The separate coverage
+proofs used textual LRAT. We cite~\cite{T} for the original checker design
+only, and we make no claim here about formal verification of the binary
+parser or of our overall computation.
+
+We retained all $1{,}128$ regenerated proofs at $350$ and $281$ at
+$379$ internally. For the other $3{,}566$ cases at $379$ we kept
+the verification records and discarded the regenerated proof files.
+Of the four original samples at $379$, only the largest belongs to
+the $281$ cases with retained regenerated proofs. Thus the files
+kept across both passes at $379$ cover $284$ distinct terminal cases.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+The lower examples in Section~2 show that $\SW(13)\ge 350$,
+$\SW(14)\ge 379$, and $\SW(15)\ge 576$. By the reported coverage checks
+every assignment is included in some terminal case, and by the reported
+terminal checks no such case admits a satisfying assignment. The encoding in
+Section~\ref{sec:check} thus rules out every admissible coloring at
+$350$, $379$, and $576$, giving the matching upper bounds. Every longer
+coloring restricts to an initial segment of those lengths.
+\end{proof}
+
+\paragraph{Scope.}
+The results of Theorem~\ref{thm:main} depend on the stated external
+computations. Readers can check the lower examples, reconstruct all three
+unrestricted base formulas, and reproduce the small enumerations and
+rigidity checks below from the paper.
+We distribute no decision lists, partition records, coverage certificates,
+terminal proofs, logs, scripts or run settings. The counts and digests cannot
+themselves certify unsatisfiability or enable an audit of the reported
+executions. Independent verification of the upper bounds requires fresh refutations;
+for example, one can reconstruct each base input as in
+Section~\ref{subsec:formula} and check a refutation of that input directly.
+
+\section{Largest admissible moduli}\label{sec:moduli}
+As in \cite[\S 1]{M}, call an integer $q\ge 2$ \emph{admissible} at length
+$t$ if some $A\subseteq\Z/q\Z$ satisfies $(A+A)\cap A=\varnothing$ and meets
+every sequence $(a+jd)_{j=0}^{t-1}$ with $d\ne 0$ modulo $q$.
+The sum condition includes repetitions ($x=y$), all moduli $q\ge 2$
+(including composite moduli) are allowed, and a sequence may revisit residues
+when $d$ has small order. Write $M(t)$ for the largest such $q$ when it
+exists. Buehler \cite[\S 4.2]{B} reports conditional checks of optimality of
+$29$ through modulus $125$ for $t=13$ and $99$ for $t=14$, and of $41$ through
+modulus $77$ for $t=15$. The interval exclusions remove the modulus cutoff
+in all three cases.
+
+\begin{corollary}\label{cor:moduli}
+Under the computational hypotheses of Theorem~\ref{thm:main},
+\[
+  M(13)=29,\qquad M(14)=29,\qquad M(15)=41 .
+\]
+\end{corollary}
+\begin{proof}
+The cyclic gap calculations in Section~2 show that $B$ works for $q=29$ at
+$t=13,14$ and that $R$ works for $q=41$ at $t=15$.
+Use the interval transfer of \cite[\S 1]{M}, also in stronger form in
+\cite[\S\S 4, 4.2]{B}. For any admissible $q$ at length $t$, color
+$[(t-1)q]$ red on $A$ modulo $q$ and blue elsewhere. Each ordinary red sum
+would be a modular one, so there is no red sum.
+Every $t$-term progression on $[(t-1)q]$ has positive step at most $q-1$,
+hence nonzero modulo $q$, and therefore hits red. Thus $(t-1)q<\SW(t)$.
+Since $12\cdot 30=360>350$, $13\cdot 30=390>379$, and
+$14\cdot 42=588>576$ (equivalently, at $t=15$ any admissible $q\ge 42$ would
+already color $[576]$ because every $15$-term progression on $[576]$ has
+positive step at most $\lfloor 575/14\rfloor=41<q$), none of the three
+lengths permits a larger modulus.
+\end{proof}
+
+\section{The shortest period on the lower intervals for lengths 12, 13, and 14}\label{sec:period29}
+
+A coloring (or word) on $[N]$ has \emph{period} $m$ if positions $i$ and
+$i+m$ agree whenever both belong to $[N]$. For $t\in\{12,13,14\}$ take
+$N=29(t-1)+1$. We use the two-start argument of \cite[Remark 4]{B}.
+If $1\le m<29$ were a period of an admissible word, the progressions of
+step $m$ starting at $1$ and at $2$ would both fit. Thus both $1$ and $2$
+would be red, contradicting $1+1=2$. The lower construction works with
+period $29$ for each $t$ here, since the longest nonzero-step cyclic blue
+run has length $11$.
+
+\begin{lemma}[Finite enumeration]\label{lem:period29}
+For $t\in\{12,13,14\}$, the numbers of admissible words with period $29$
+on $[29(t-1)+1]$ (lengths $320,349,378$) are $2,2,9$, respectively.
+\end{lemma}
+\begin{proof}
+The red residues $A$ must contain $1$ by the progression of step $29$.
+They are sum-free modulo $29$, since representatives of both summands in
+$[29]$ and their ordinary sum all lie in the interval.
+They must meet all $t$-term progressions of nonzero step modulo $29$.
+Indeed, reverse the progression if needed so that its step is represented
+by $d\in[14]$. Taking the initial term in $[29]$ gives an ordinary
+progression ending at most at $29+14(t-1)\le N$. The converse follows
+as in the lower example.
+
+To reproduce the finite count, note that sum-freeness and $1\in A$
+exclude $0,2,15$ (in particular $15+15\equiv 1$), as well as
+any pair of consecutive residues. Take all choices of subsets without
+consecutive elements on $\{3,\ldots,14\}$ and $\{16,\ldots,28\}$ and adjoin $1$.
+The counts for strings of length $j$ satisfy
+$f_0=1$, $f_1=2$, $f_j=f_{j-1}+f_{j-2}$, by conditioning on the last
+bit. This gives $377\cdot 610=229{,}970$ candidates.
+Discard a candidate whenever any two of its elements, allowing
+repetition, sum to a member modulo $29$. For the remaining $6{,}216$,
+compute $L_A=\max_{1\le d\le 14}L_A(d)$ by the successive-gap calculation
+above with $A$ in place of $B$. The counts are
+\[
+\begin{array}{c|rrrrr}
+ L_A & \le 10 & 11 & 12 & 13 & \ge 14\\\hline
+ \text{count} &0&2&0&7&6{,}207
+\end{array}
+\]
+We obtain the asserted numbers by keeping exactly $L_A<t$.
+
+Write $10B=\{10b\bmod 29\mid b\in B\}$ for the dilation.
+The two sets giving $L_A=11$ are
+\[
+ B=\{1,3,7,12,17,22,26,28\},\qquad
+ 10B=\{1,4,10,12,17,19,25,28\}.
+\]
+The seven further sets giving $L_A=13$ are obtained by deleting one
+of $3,7,22,26$ from $B$, or one of $12,17,28$ from $10B$.
+Each choice gives a different labeled word. We do not identify
+words under any symmetry.
+
+For each candidate a separate enumeration tested each interval
+directly for a red sum and, if none occurred, for a blue progression.
+The three lists agreed with the cyclic calculation.
+The histogram also agreed when we read two consecutive copies of the
+residue cycle in each nonzero step order and counted the longest blue run.
+\end{proof}
+
+This small computation concerns only period-$29$ words on
+$29(t-1)+1$ positions. The upper-bound computations in
+Section~\ref{sec:check} allow every coloring.
+
+\section{Period-41 uniqueness and separation at length 15}\label{sec:rigidity}
+
+At length $t=15$, we carry out the analogous shortest-period classification
+on $[575]$ and then allow arbitrary changes to the periodic construction,
+without imposing periodicity on the altered word.
+
+\begin{theorem}\label{thm:gap}
+At length $15$, there is exactly one admissible word of period $41$ on
+$[575]$. Every other admissible word on $[575]$ differs from it in at least
+$30$ positions.
+\end{theorem}
+
+Theorem~\ref{thm:gap} uses only the small finite checks detailed in this
+section, independently of the reported refutation at $576$. It does not
+assert that a second admissible coloring on $[575]$ exists, nor that
+distance $30$ is attained.
+
+\paragraph{Period 41.}
+For a word of period $41$ on $[575]$, the step-$41$ progression
+starting at $1$ forces residue $1$ red. The red residues are sum-free
+modulo $41$ because positive representatives of the summands and
+their sum fit by position $82$. Every cyclic progression of nonzero
+step can be reversed if necessary to have step in $[20]$. Its initial
+term may be represented in $[41]$, so a lift fits by $41+14\cdot 20=321$.
+Consequently the red residues must pass the cyclic gap test in Section~2.
+
+Here and below we give small exhaustive calculations in sufficient detail
+to repeat without the search at length $576$. Start with $\{1\}$ and
+adjoin progressively larger residues through $40$, retaining every
+sum-free set at every size, including the initial one. Zero is impossible
+since $0+0=0$. At each addition check every modular pair sum, including
+doubles, against the enlarged set. No valid set is missed because every subset of a sum-free set is sum-free. For sizes $1$ through $14$ the counts are, in order,
+\[
+1,37,579,4613,19056,41343,51107,41277,24255,10641,3410,756,104,7.
+\]
+None extends beyond size $14$. Of the $197{,}186$ sets only $R$ passes
+all twenty gap tests. The construction therefore gives the unique word
+of period $41$. No smaller period $m$ works, since the progressions of
+step $m$ starting at $1$ and $2$ would force both red, contradicting
+$1+1=2$ as in Buehler \cite[Remark 4]{B}.
+
+\paragraph{Finding a first new red.}
+Let $I=[574]$ and $T=\{i\in I:i\bmod 41\in R\}$. Write $A$ for the
+red positions in $I$ of any admissible word on $[575]$. If $A=T$,
+position $575$ must be red, since the progression from $267$ to $575$
+of step $22$ has its first fourteen positions outside $T$.
+It suffices to handle $A\ne T$.
+
+We claim that in this case $A\setminus T$ contains some $x\le 151$.
+To check the claim, start with only $[151]\setminus T$ marked blue,
+and no red marks. In one round mark red every position completing a
+fifteen-term progression in $I$ whose other fourteen terms are already
+blue. Do this simultaneously. Then mark blue the positive sums and
+positive differences of marked reds, and the integer halves of even
+marked reds, within $I$. Use doubles as well and keep all marks.
+These implications follow from the two forbidden patterns. In particular
+a red difference would add to the smaller red to give the larger.
+The following cumulative counts reproduce the check, using all starts
+$1\le a\le 574-14d$ for $1\le d\le 40$.
+\[
+\begin{array}{c|rrrrrrrrr}
+\text{round}&0&1&2&3&4&5&6&7&8\\\hline
+\text{red}&0&13&14&16&23&28&54&134&140\\
+\text{blue}&114&147&154&170&212&261&423&434&434
+\end{array}
+\]
+Every position is forced. The reference coloring satisfies these
+initial blue marks, so the forced red set is $T$. This proves the claim.
+
+\paragraph{Charging changes.}
+Fix the least such $x$. We do not assume that any original red
+before $x$ stays red. Make disjoint groups of members of $T$ for
+which the group together with $x$ contains a Schur triple. Each group
+costs at least one deletion from $T$. Use the following order.
+\begin{enumerate}
+\item Take $2x$ and then $x/2$ as singletons whenever they belong to $T$.
+\item In decreasing order $y=574,\ldots,1$, take $(y,|y-x|)$
+whenever both are unused members of $T$. The entries are distinct
+because the case $y=x/2$ has already been handled. Mark the members
+of each group used as soon as it is taken.
+\end{enumerate}
+Write $g$ for the number of groups. To count additions, for each $y\in T$
+list all fifteen-term progressions $P\subset I$ with $P\cap T=\{y\}$.
+There are $840$ entries in all. Order each list by increasing final term
+and then increasing step.
+
+For each group $G$, choose one listed progression $P_y$ for each member
+and form $U=\bigcup_{y\in G}(P_y\setminus\{y\})$. Some position in
+$U$ must be red. Otherwise every $y\in G$ is red, contrary to the
+triple with $x$. Skip $U$ containing $x$ and replace every other $U$ by
+\[
+ V=\{v\in U:v>x,\ v\ne 2x\}.
+\]
+This loses no possible red by the minimality of $x$ and the sum
+condition. An empty $V$ rules out this $x$. Each collection of $h$
+pairwise disjoint nonempty sets $V$ requires at least $1+h$ new red
+positions, including $x$. Even repeated use of the same group is
+permitted here, since only disjointness of the insertion sets is required.
+
+For reproducibility, enumerate all choices in group order, using
+lexicographic order of the progression lists within a group, with the
+first member's progression as outer index. Stably sort the resulting
+sets $V$ by increasing cardinality. Starting with none, retain a set
+if it is disjoint from every set already retained. Use the number
+retained for $h$. Over the $114$ possible $x\in[151]\setminus T$
+the empty-set cases are
+$46,82,87,118,123,126,128$. For the other $107$ the count is
+\[
+\begin{array}{c|rrrrrr}
+g+1+h&\le 29&30&31&32&33&\ge 34\\\hline
+\text{number of }x&0&1&13&15&21&57
+\end{array}
+\]
+The minimum of these bounds occurs at $x=52$ with $g=26$ and $1+h=4$.
+Since the deletions and additions concern opposite original colors,
+this proves the asserted distance on $I$ and hence on $[575]$.
+It does not assert that distance $30$ is attained.
+\hfill$\square$
+
+\section*{Acknowledgments}
+This work was done overwhelmingly by AI models, under author's supervision and steer, variously using Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini. The author assumes full responsibility for the correctness of this manuscript.
+
+\begin{thebibliography}{9}
+\bibitem{B}
+K.~Buehler, \emph{Schur-van der Waerden numbers: certified values through length 12},
+2026, \url{https://hexagonmath.org/2612.08628v1}
+\bibitem{J}
+J.~\'Swiergocki (jswiergo), \emph{Comment on pull request 275451},
+15 December 2026,
+\url{https://github.com/lefttosolve2/open-math-agents/pull/275451#issuecomment-7721683066}
+\bibitem{J14}
+J.~\'Swiergocki (jswiergo), \emph{Follow-up on the length-14 case},
+15 December 2026,
+\url{https://github.com/lefttosolve2/open-math-agents/pull/275451#issuecomment-7742273541}
+\bibitem{J15}
+J.~\'Swiergocki (jswiergo), \emph{Comment on pull request 275451 (modulus-41 construction)},
+15 December 2026,
+\url{https://github.com/lefttosolve2/open-math-agents/pull/275451#issuecomment-7721953542}
+\bibitem{M}
+Z.~Meng, \emph{How large can a Schur--van der Waerden modulus be?},
+2026, \url{https://hexagonmath.org/2612.09092v1}
+\bibitem{P}
+F.~Pollitt, M.~Fleury, and A.~Biere,
+\emph{Faster LRAT checking than solving with CaDiCaL},
+SAT 2023, LIPIcs \textbf{271}, article 21,
+\url{https://doi.org/10.4230/LIPIcs.SAT.2023.21}
+\bibitem{T}
+Y.~K.~Tan, M.~J.~H.~Heule, and M.~O.~Myreen,
+\emph{cake\_lpr: Verified Propagation Redundancy Checking in CakeML},
+TACAS 2021,
+\url{https://www.cs.cmu.edu/~mheule/publications/LPR-TACAS.pdf}
+\end{thebibliography}
+\end{document}

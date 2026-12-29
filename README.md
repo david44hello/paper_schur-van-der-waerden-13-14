@@ -1,20 +1,23 @@
-# A Computation Gives 350 and 379 for the Schur–van der Waerden Numbers at Lengths 13 and 14
+# A Computation Gives 350, 379, and 576 for the Schur–van der Waerden Numbers at Lengths 13, 14, and 15
 
 **Author:** Dave Goel ([ORCID 0009-0008-7568-1943](https://orcid.org/0009-0008-7568-1943))  
-**Version:** `v1` (2026-12-27)  
+**Version:** `v2` (2026-12-29)  
 **Permanent record:** https://mathpreprints.org/RHHTF.MVNTG  
-**Preprint (Zenodo, v1):** https://doi.org/10.5281/zenodo.25693339  
+**Preprint (Zenodo, v2):** https://doi.org/10.5281/zenodo.25746341  
 **All versions (Zenodo):** https://doi.org/10.5281/zenodo.25693338
 
 ## Abstract
 
-Let $\mathrm{SW}(t)$ be the least positive integer $N$ such that every red–blue coloring of $`\{1,\ldots,N\}`$ contains a red solution of $x+y=z$, allowing $x=y$, or a blue $t$-term arithmetic progression of positive common difference. Subject to the computer-assisted checks reported in Section 3, $\mathrm{SW}(13)=350$ and $\mathrm{SW}(14)=379$. At both thresholds we partitioned the unrestricted problem into cases and verified a refutation of each case with two different checker implementations. It follows that $29$ is the largest admissible cyclic modulus for both lengths, with no modulus cutoff. On the intervals of lengths $349$ and $378$, respectively, exactly two and nine admissible colorings have the shortest possible period, $29$. We specify both base formulas in full. The proof files are not distributed, so independent verification of the upper bounds requires fresh refutations.
+Let SW(t) be the least positive integer N such that every red–blue coloring of {1,...,N} contains a red solution of x+y=z, allowing x=y, or a blue t-term arithmetic progression of positive common difference, with no symmetry or periodicity restriction. Subject to the computer-assisted checks reported in Section 3, SW(13)=350, SW(14)=379, and SW(15)=576. At each threshold we partitioned the unrestricted Boolean formula into cases and checked full partition coverage with two different checker implementations. At lengths 13 and 14, every terminal refutation was verified by both implementations. At length 15, every terminal refutation passed two builds of one LRAT checker implementation, while a second independent implementation replayed only the 86 retained terminal proof files out of 158,478. Under the same computational premises, the largest admissible cyclic modulus is 29 at lengths 13 and 14 and 41 at length 15, with no modulus cutoff and allowing composite moduli and all nonzero cyclic steps. Separately, small finite checks independent of the large refutations show that the intervals of lengths 349 and 378 admit exactly two and nine colorings of shortest period 29, respectively, and that on length 575 at t=15 there is a unique admissible coloring of shortest period 41, from which any other admissible coloring must differ in at least thirty positions (without asserting that another coloring exists). We specify all three base formulas in full. The proof files are not distributed, so independent verification of the upper bounds requires fresh refutations.
 
 ## Contents
 
-- `paper/schur_van_der_waerden_13_14_v1.pdf`: the paper (v1, 5 pages).
-- `paper/schur_van_der_waerden_13_14_v1.tex`: its LaTeX source.
+- `paper/schur_van_der_waerden_13_14_v2.pdf`: the paper (v2, 8 pages).
+- `paper/schur_van_der_waerden_13_14_v2.tex`: its LaTeX source.
+- `lean/`: placeholder folder (will hold the Lean proof of this paper when available).
 - `SHA256SUMS`: checksums of the files.
+
+Earlier versions remain available at their tags.
 
 ## License
 
@@ -25,7 +28,7 @@ Let $\mathrm{SW}(t)$ be the least positive integer $N$ such that every red–blu
 
 Independent RFC 3161 and OpenTimestamps (Bitcoin blockchain) cryptographic timestamp proofs for each public release:
 
-- **`v1`** — [`timestamps/v1/TIMESTAMP_PROOF.md`](timestamps/v1/TIMESTAMP_PROOF.md) | signed manifest [`timestamps/v1/SHA256SUMS.txt`](timestamps/v1/SHA256SUMS.txt) (3 files: PDF, TeX source, source archive) | RFC 3161 (DigiCert): `2026-12-27 17:45:53 UTC` (verified) | Bitcoin (OpenTimestamps): **Confirmed in Bitcoin block #981876** (`2026-12-27 18:51:23 UTC`)
+- **`v1`** — [`timestamps/v1/TIMESTAMP_PROOF.md`](https://github.com/david44hello/paper_schur-van-der-waerden-13-14/blob/main/timestamps/v1/TIMESTAMP_PROOF.md) | signed manifest [`timestamps/v1/SHA256SUMS.txt`](https://github.com/david44hello/paper_schur-van-der-waerden-13-14/blob/main/timestamps/v1/SHA256SUMS.txt) (3 files: PDF, TeX source, source archive) | RFC 3161 (DigiCert): `2026-12-27 17:45:53 UTC` (verified) | Bitcoin (OpenTimestamps): **Confirmed in Bitcoin block #981876** (`2026-12-27 18:51:23 UTC`)
 
 Each proof certifies its own signed `timestamps/<version>/SHA256SUMS.txt` manifest (distinct from any repository root `SHA256SUMS` file), listing the exact files covered by that release timestamp.
 
